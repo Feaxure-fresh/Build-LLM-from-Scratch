@@ -686,12 +686,12 @@ FSDP（分片）：每张 GPU 只保存 $1/N$ 参数 + $1/N$ 梯度 + $1/N$ 优�
 
 由于每张 GPU 只保存 $1/N$ 的参数分片，训练时必须动态收集缺失参数。FSDP 通过包装各层或模块（如 Transformer block），并使用两个通信原语来实现：
 
-```mermaid
-flowchart TD
-    A["本地分片"] --> B["AllGather 第 L 层"] --> C["计算前向"]
-    C --> D["释放未分片权重"]
-    D -->|反向传播| E["AllGather 第 L 层"] --> F["计算反向"]
-    F --> G["ReduceScatter 梯度"] --> H["释放未分片权重"]
+```text
+[ 本地分片 ] ── AllGather 第 L 层 ──▶ [ 计算前向 ] ──▶ [ 释放未分片权重 ]
+                                                                │
+                                                            反向传播
+                                                                ↓
+[ 释放未分片权重 ] ◀── ReduceScatter 梯度 ◀── [ 计算反向 ] ◀── AllGather 第 L 层
 ```
 
 1. 前向传播（逐层按需获取）：
@@ -1217,7 +1217,7 @@ HSDP 必须放在 TP、CP 和 EP 之后，因为它需要看到最终的参数�
 
 理论可以且结果在数学上等价，但
 
-![混合精度训练](assets/figure-10.png)
+<img src="assets/figure-10.png" alt="混合精度训练" width="320">
 
 ### 混合精度训练
 
@@ -1882,7 +1882,7 @@ Think 样本的 assistant 内容也可以包含推理轨迹和最终答案。
 SFT 仍然做 next-token prediction，只是监督目标集中在示范的 assistant 回答上：
 
 $$
-\mathcal L_{\mathrm{SFT}}=-\frac1{\lvert A\rvert}\sum_{t\in A}\log\pi_\theta(y_t\mid x,y_{<t})
+\mathcal{L}_{\mathrm{SFT}}=-\frac{1}{\lvert A\rvert}\sum_{t\in A}\log \pi_{\theta}\bigl(y_t\mid x,y_{\lt t}\bigr)
 $$
 
 $x$ 是 prompt 或对话历史， $A$ 是参与监督的 assistant token 位置集合。prompt 和 padding 不计入 loss。

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.part
+.cache/
+
+# Local documentation and macOS metadata
+/docs/
+.DS_Store
+
+.venv/
+.env*
+/data/
+/results/
+/runs/
+/assets/tokenizer/
+*.pt

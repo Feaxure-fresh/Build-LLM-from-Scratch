@@ -1,0 +1,72 @@
+{
+  "shared": {
+    "steps": 4,
+    "batch_size": 2,
+    "microbatch_size": 1,
+    "device": "cpu",
+    "eval_every": 4,
+    "eval_batches": 1,
+    "checkpoint_every": 4,
+    "seed": 42,
+    "data_root": "data/tokenized",
+    "resume": true,
+    "mixed_precision": {
+      "param_dtype": "bfloat16",
+      "reduce_dtype": "float32",
+      "fp8_enabled": false,
+      "fp8_backend": "emulated"
+    },
+    "model": {
+      "dim": 32,
+      "num_heads": 4,
+      "num_layers": 1,
+      "mlp_hidden_size": 64
+    },
+    "optimizer": {
+      "learning_rate": 0.0003,
+      "warmup_steps": 1,
+      "final_lr_ratio": 0.1
+    }
+  },
+  "stages": [
+    {
+      "stage_name": "stage1",
+      "sequence_length": 32,
+      "output_dir": "runs/three_stage/stage1"
+    },
+    {
+      "stage_name": "stage2",
+      "sequence_length": 32,
+      "batch_size": 1,
+      "output_dir": "runs/three_stage/stage2",
+      "seed": 1337,
+      "optimizer": {
+        "learning_rate": 0.0002,
+        "schedule": "linear",
+        "warmup_steps": 0,
+        "final_lr_ratio": 0.0
+      },
+      "activation_checkpointing": "feed_forward"
+    },
+    {
+      "stage_name": "stage3",
+      "sequence_length": 256,
+      "output_dir": "runs/three_stage/stage3",
+      "document_packing": true,
+      "intra_document_masking": true,
+      "model": {
+        "yarn_factor": 8.0,
+        "yarn_original_context_length": 32
+      },
+      "mixed_precision": {
+        "fp8_enabled": true
+      },
+      "optimizer": {
+        "learning_rate": 0.0002,
+        "schedule": "linear",
+        "warmup_steps": 1,
+        "final_lr_ratio": 0.0
+      }
+    }
+  ]
+}

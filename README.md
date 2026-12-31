@@ -6,6 +6,8 @@
 
 ## 前言
 
+[Learn-LLM 源码](scripts/) · [训练与测试指南](TRAINING.md) · [训练配置](configs/) · [测试用例](tests/)
+
 本篇主要是对 OLMo 3 代码的拆解，基于主要机制对各个步骤做简单的代码实现，方便理解和后续使用。
 
 OLMo 是 Ai2（Allen Institute for AI）开发的语言模型系列，强调训练透明度和可复现研究。以 OLMo 3 为例，提供 7B、32B 规模，以及 Base、Instruct、Think 等版本。
@@ -30,7 +32,25 @@ OLMo 的特点是：不仅开放模型权重，也尽量开放“模型是怎样
 
 ## 数据获取
 
-关于一些主流 LLM 的预训练数据来源，可以参考下文[多阶段预训练](#section-8)中的对照表。
+关于一些主流 LLM 的预训练数据来源，可以参考下表。
+
+<details>
+<summary>LLM data sources · 10 个模型及系列的预训练数据来源与配比</summary>
+
+| 模型 | 预训练消耗的词元数 | 已披露的数据来源 | 已公布的数据配比 | 来源 |
+| --- | --- | --- | --- | --- |
+| Qwen3 | 约36万亿 | 通用及多语言文本、书籍、代码、STEM（科学、技术、工程、数学）及推理数据；通过OCR从PDF中提取的文本；合成教材、问答、指令和代码 | 未披露来源配比；已披露各阶段的数据规模 | Qwen3 Technical Report, §3.1–3.2 |
+| DeepSeek‑V3 | 14.8万亿 | 多语言语料，主要为英语和中文；增加了数学和编程内容 | 未披露精确的数据来源或领域配比 | DeepSeek‑V3 Technical Report, §4.1 |
+| GPT‑3 | 采样3000亿词元 | 经过过滤的Common Crawl、WebText2、两个图书语料库、英文维基百科 | 已公布：60/22/8/8/3% | GPT‑3 paper, §2.2 and Table 2.2 |
+| GPT‑4 | 未披露 | 公开互联网数据及经授权的第三方数据 | 无 | GPT‑4 Technical Report, §2 |
+| GPT‑4o | 未披露 | 公开网页及数据集、经授权的数据及合作伙伴数据；涵盖网页、代码与数学、图像、音频及视频数据 | 无 | GPT‑4o System Card, “Model data & training” |
+| Llama 3.1 405B | 15.6万亿文本词元 | 主要来自网页的数据，包括针对代码、数学和多语言文本的专门网页提取数据 | 领域配比：50/25/17/8% | Llama 3 paper, §3.1 |
+| Llama 4 Scout | 约40万亿多模态词元 | 公开数据、经授权的数据、Meta产品及服务数据 | 无 | Official Llama 4 Model Card, “Training Data” |
+| Llama 4 Maverick | 约22万亿多模态词元 | 数据的大类与Scout相同 | 无 | Official Llama 4 Model Card, “Training Data” |
+| Gemma 3 27B | 14万亿词元 | 网页文档、代码、数学、图像 | 无 | Official Gemma 3 Model Card, “Training Dataset” |
+| Mistral/Mixtral | 通常未披露 | Mistral明确将训练数据集视为专有信息 | 无 | Mistral Help Center: dataset disclosure |
+
+</details>
 
 ### 获取大规模文本语料
 

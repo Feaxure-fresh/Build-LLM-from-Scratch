@@ -813,9 +813,9 @@ GPU 每次接收一个 KV 块，更新这些统计量，然后丢弃或转发该
 
 对于一个 query 向量 q，attention 为：
 
-$$
+```math
 s_i=\frac{qk_i^\top}{\sqrt d},\qquad V=\begin{bmatrix}v_1\\\vdots\\v_n\end{bmatrix}\in\mathbb R^{n\times d},\qquad o=\mathrm{softmax}([s_1,\ldots,s_n])V
-$$
+```
 
 数值稳定的计算实现会减去最大分数：
 
@@ -831,9 +831,9 @@ $$
 
 计算三个量：
 
-$$
+```math
 \begin{aligned}m_1&=\max(S_1)\\p_1&=[e^{s_{1,1}-m_1},\ldots,e^{s_{1,n_1}-m_1}]\\l_1&=p_1\mathbf1_{n_1}\in\mathbb R\\A_1&=p_1 V_1\in\mathbb R^{1\times d}\end{aligned}
-$$
+```
 
 - $m_1$ 是运行最大值。
 
@@ -859,9 +859,9 @@ $$
 
 旧统计量以 $m_1$ 为基准，但合并后的统计量必须以 $m_2$ 为基准，因此需要重新缩放旧统计量：
 
-$$
+```math
 \begin{aligned}p_2&=[e^{s_{2,1}-m_2},\ldots,e^{s_{2,n_2}-m_2}]\\l_2&=e^{m_1-m_2}l_1+p_2\mathbf1_{n_2}\\A_2&=e^{m_1-m_2}A_1+p_2V_2\end{aligned}
-$$
+```
 
 所有 KV 块沿环传递完毕后：
 
@@ -919,9 +919,9 @@ $$
 
 沿输入行拆分 $W$ ：
 
-$$
+```math
 W=\begin{bmatrix}W_0\\W_1\\\vdots\\W_{T-1}\end{bmatrix},\qquad X=[X_0,X_1,\ldots,X_{T-1}]
-$$
+```
 
 每个 rank 计算部分结果：
 
@@ -988,9 +988,9 @@ $$
 
 现在沿输入维度拆分 $W_O$ ：
 
-$$
+```math
 W_O=\begin{bmatrix}W_O^{(0)}\\W_O^{(1)}\\W_O^{(2)}\\W_O^{(3)}\end{bmatrix}
-$$
+```
 
 每张 GPU 持有与本地 attention head 对应的行。因此：
 
@@ -1441,9 +1441,9 @@ OLMo 3 每四层采用以下模式：
 
 例如 $x_{7000}$ 在完整因果 attention 中可直接看到 $x_0$ 到 $x_{7000}$ ；在窗口为 4096 的局部层中，只直接看到 $x_{2905}$ 到 $x_{7000}$ 。对应 mask 为：
 
-$$
+```math
 M_{ij}=\begin{cases}0,& j\le i\ \text{且}\ i-j<4096\\-\infty,&\text{其他情况}\end{cases}
-$$
+```
 
 关键是“直接”：更远的信息仍可能通过前面层的表示传过来。
 
